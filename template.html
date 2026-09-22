@@ -318,7 +318,8 @@ footer .disc{color:#a08a68;font-size:.74rem;max-width:32em;margin:14px auto 0;li
     </div>
     <div class="form reveal">
       <div class="field"><label for="f-name">怎麼稱呼你？</label><input id="f-name" type="text" placeholder="例如：小美 / 陳先生" autocomplete="name"></div>
-      <div class="field"><label for="f-contact">LINE ID 或手機</label><input id="f-contact" type="text" placeholder="方便聯絡你的方式"></div>
+      <div class="field"><label for="f-contact">LINE ID</label><input id="f-contact" type="text" placeholder="你的 LINE ID"></div>
+      <div class="field"><label for="f-email">E-mail</label><input id="f-email" type="email" placeholder="you@example.com" autocomplete="email"></div>
       <div class="field"><label for="f-time">方便的時段</label>
         <select id="f-time"><option>平日晚上</option><option>週末白天</option><option>週末晚上</option><option>平日白天</option><option>都可以，再約</option></select>
       </div>
@@ -410,18 +411,18 @@ function tint(hex,a){const{r,g,b}=hx(hex);const c=v=>v+(255-v)*a;return rgb(c(r)
 
 /* ---------- 表單送出：寫入 leads（雲端函式再寄信給夥伴＋副本給你）---------- */
 document.getElementById('submit').onclick=async()=>{
-  const name=f('f-name'),contact=f('f-contact'),time=document.getElementById('f-time').value;
+  const name=f('f-name'),contact=f('f-contact'),email=f('f-email'),time=document.getElementById('f-time').value;
   const note='';
   if(!name||!contact){ toast('麻煩填一下稱呼和聯絡方式 🙏'); return; }
   if(!partnerId){ toast('這個連結尚未設定完成，請聯絡分享者'); return; }
   try{
-    await addDoc(collection(db,'leads'),{ partnerId, name, contact, time, note, source:location.href, createdAt:serverTimestamp() });
+    await addDoc(collection(db,'leads'),{ partnerId, name, contact, email, time, note, source:location.href, createdAt:serverTimestamp() });
     toast('已送出，會盡快跟你聯絡 🙌'); clearForm();
     if(LINE_URL) setTimeout(()=>window.open(LINE_URL,'_blank'),800);
   }catch(e){ console.error(e); toast('送出失敗，請稍後再試 🙏'); }
 };
 function f(id){return document.getElementById(id).value.trim();}
-function clearForm(){['f-name','f-contact'].forEach(i=>document.getElementById(i).value='');}
+function clearForm(){['f-name','f-contact','f-email'].forEach(i=>document.getElementById(i).value='');}
 
 /* ---------- toast ---------- */
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2600);}
